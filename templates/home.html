@@ -1,0 +1,426 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - PhotoCopy Pro{% endblock %}
+
+{% block content %}
+<style>
+    /* Black & White Classic Theme */
+    .hero-section {
+        background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+        color: #ffffff;
+        padding: 60px 0;
+        margin-bottom: 30px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(90deg, rgba(255,255,255,0.02) 0px, rgba(255,255,255,0.02) 1px, transparent 1px, transparent 50px);
+        pointer-events: none;
+    }
+
+    .min-vh-75 {
+        min-height: auto;
+    }
+
+    .display-4 {
+        font-size: 2.5rem;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+    }
+
+    .lead {
+        font-size: 1rem;
+        color: #b0b0b0;
+        line-height: 1.6;
+    }
+
+    .btn {
+        border-radius: 0;
+        padding: 10px 24px;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .btn-primary {
+        background: #000000;
+        border: 1px solid #ffffff;
+        color: #ffffff;
+    }
+
+    .btn-primary:hover {
+        background: #ffffff;
+        color: #000000;
+        border-color: #000000;
+        transform: translateY(-2px);
+    }
+
+    .btn-outline-primary {
+        border: 1px solid #ffffff;
+        color: #ffffff;
+        background: transparent;
+    }
+
+    .btn-outline-primary:hover {
+        background: #ffffff;
+        color: #000000;
+        border-color: #ffffff;
+    }
+
+    .step-circle {
+        width: 60px;
+        height: 60px;
+        background: #000000;
+        color: #ffffff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        font-weight: 600;
+        margin: 0 auto 15px;
+        transition: all 0.3s ease;
+        border: 1px solid #333;
+    }
+
+    .step-circle:hover {
+        transform: scale(1.05);
+        background: #ffffff;
+        color: #000000;
+        border-color: #000000;
+    }
+
+    .card {
+        border: none;
+        border-radius: 0;
+        transition: all 0.3s ease;
+        background: #ffffff;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .card.bg-dark {
+        background: #1a1a1a !important;
+    }
+
+    .display-4 {
+        font-size: 2rem;
+        font-weight: 600;
+    }
+
+    .paper-type-card {
+        text-align: center;
+        padding: 20px 15px;
+        border-radius: 0;
+        background: #ffffff;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        transition: all 0.3s ease;
+        border: 1px solid #e0e0e0;
+    }
+
+    .paper-type-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        border-color: #000000;
+    }
+
+    .paper-type-card i {
+        color: #000000;
+    }
+
+    .paper-type-card h5 {
+        font-size: 0.95rem;
+        margin-top: 10px;
+        color: #333;
+    }
+
+    section {
+        padding: 50px 0;
+    }
+
+    h2 {
+        font-size: 1.8rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin-bottom: 30px;
+        position: relative;
+        display: inline-block;
+    }
+
+    h2:after {
+        content: '';
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 50px;
+        height: 2px;
+        background: #000000;
+    }
+
+    .text-muted {
+        color: #666 !important;
+        font-size: 0.85rem;
+    }
+
+    hr {
+        background-color: #e0e0e0;
+        opacity: 0.5;
+        margin: 15px 0;
+    }
+
+    .bg-light {
+        background-color: #f8f9fa !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .hero-section {
+            padding: 40px 0;
+        }
+
+        .display-4 {
+            font-size: 1.8rem;
+        }
+
+        .step-circle {
+            width: 50px;
+            height: 50px;
+            font-size: 20px;
+        }
+
+        section {
+            padding: 40px 0;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+        }
+    }
+
+    /* Animation */
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .fade-in-up {
+        animation: fadeInUp 0.5s ease-out;
+    }
+
+    /* Branch Card Styling */
+    .card-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 12px;
+    }
+
+    .card-text {
+        font-size: 0.85rem;
+        line-height: 1.5;
+        color: #555;
+    }
+
+    .card-text i {
+        width: 20px;
+        color: #000;
+        margin-right: 5px;
+    }
+</style>
+
+<!-- Hero Section -->
+<section class="hero-section fade-in-up">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="display-4 fw-bold mb-3">Professional Photocopy Services</h1>
+                <p class="lead mb-4">Upload your PDF, choose your paper type, and get high-quality photocopies delivered to your preferred branch. Fast, reliable, and affordable!</p>
+                {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn btn-primary me-2">Get Started</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline-primary">Login</a>
+                {% else %}
+                    <a href="{% url 'create_order' %}" class="btn btn-primary">Place New Order</a>
+                {% endif %}
+            </div>
+            <div class="col-lg-5 mt-4 mt-lg-0">
+                <div class="text-center">
+                    <i class="fas fa-print fa-5x" style="color: rgba(255,255,255,0.9);"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works -->
+<section class="py-4">
+    <div class="container">
+        <h2 class="text-center mb-5">How It Works</h2>
+        <div class="row">
+            <div class="col-md-3 col-6 text-center mb-4">
+                <div class="step-circle">1</div>
+                <h5 class="mt-2">Upload PDF</h5>
+                <p class="small text-muted">Upload your document</p>
+            </div>
+            <div class="col-md-3 col-6 text-center mb-4">
+                <div class="step-circle">2</div>
+                <h5 class="mt-2">Choose Options</h5>
+                <p class="small text-muted">Paper & print type</p>
+            </div>
+            <div class="col-md-3 col-6 text-center mb-4">
+                <div class="step-circle">3</div>
+                <h5 class="mt-2">Select Branch</h5>
+                <p class="small text-muted">Pick nearest branch</p>
+            </div>
+            <div class="col-md-3 col-6 text-center mb-4">
+                <div class="step-circle">4</div>
+                <h5 class="mt-2">Pay & Collect</h5>
+                <p class="small text-muted">Online payment</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pricing Section -->
+<section class="bg-light py-4">
+    <div class="container">
+        <h2 class="text-center mb-5">Pricing</h2>
+        <div class="row justify-content-center">
+            <div class="col-md-5 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body p-4">
+                        <i class="fas fa-file-alt fa-3x mb-3" style="color: #000;"></i>
+                        <h3 class="h4">Black & White</h3>
+                        <div class="display-4 mb-2">₹1.50</div>
+                        <p class="text-muted small">per page</p>
+                        <hr class="my-3">
+                        <p class="small mb-1">✓ High quality</p>
+                        <p class="small mb-1">✓ Fast processing</p>
+                        <p class="small mb-0">✓ Paper options</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-5 mb-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body p-4">
+                        <i class="fas fa-palette fa-3x mb-3" style="color: #000;"></i>
+                        <h3 class="h4">Color Copies</h3>
+                        <div class="display-4 mb-2">₹10</div>
+                        <p class="text-muted small">per page</p>
+                        <hr class="my-3">
+                        <p class="small mb-1">✓ Vibrant colors</p>
+                        <p class="small mb-1">✓ Premium quality</p>
+                        <p class="small mb-0">✓ Professional</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Paper Types -->
+<section class="py-4">
+    <div class="container">
+        <h2 class="text-center mb-4">Paper Options</h2>
+        <div class="row">
+            <div class="col-md-2 col-4 mb-3">
+                <div class="paper-type-card">
+                    <i class="fas fa-file fa-2x"></i>
+                    <h5 class="mb-0">A4</h5>
+                    <small class="text-muted">Standard</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 mb-3">
+                <div class="paper-type-card">
+                    <i class="fas fa-file-alt fa-2x"></i>
+                    <h5 class="mb-0">A3</h5>
+                    <small class="text-muted">Large</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 mb-3">
+                <div class="paper-type-card">
+                    <i class="fas fa-certificate fa-2x"></i>
+                    <h5 class="mb-0">Certificate</h5>
+                    <small class="text-muted">Premium</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 mb-3">
+                <div class="paper-type-card">
+                    <i class="fas fa-image fa-2x"></i>
+                    <h5 class="mb-0">Photo</h5>
+                    <small class="text-muted">Glossy</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 mb-3">
+                <div class="paper-type-card">
+                    <i class="fas fa-star fa-2x"></i>
+                    <h5 class="mb-0">Cardstock</h5>
+                    <small class="text-muted">Heavy</small>
+                </div>
+            </div>
+            <div class="col-md-2 col-4 mb-3">
+                <div class="paper-type-card">
+                    <i class="fas fa-leaf fa-2x"></i>
+                    <h5 class="mb-0">Recycled</h5>
+                    <small class="text-muted">Eco</small>
+                </div>
+            </div>
+        </div>
+        <p class="text-center text-muted small mt-3">+ 4 more premium paper options available</p>
+    </div>
+</section>
+
+<!-- Branches Section -->
+{% if branches %}
+<section class="bg-light py-4">
+    <div class="container">
+        <h2 class="text-center mb-4">Our Branches</h2>
+        <div class="row">
+            {% for branch in branches %}
+            <div class="col-md-4 mb-3">
+                <div class="card h-100">
+                    <div class="card-body p-3">
+                        <h5 class="card-title mb-2">
+                            <i class="fas fa-store"></i> {{ branch.name }}
+                        </h5>
+                        <p class="card-text small mb-1">
+                            <i class="fas fa-map-marker-alt"></i> {{ branch.address|truncatewords:10 }}
+                        </p>
+                        <p class="card-text small mb-1">
+                            <i class="fas fa-phone"></i> {{ branch.contact_number }}
+                        </p>
+                        <p class="card-text small mb-0">
+                            <i class="fas fa-clock"></i> {{ branch.opening_time|time:"H:i" }} - {{ branch.closing_time|time:"H:i" }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Simple Footer Note -->
+<div class="text-center py-3 border-top">
+    <small class="text-muted">© 2024 PhotoCopy Pro. All rights reserved.</small>
+</div>
+{% endblock %}

@@ -1,0 +1,288 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Order - PhotoCopy Pro{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-plus-circle"></i> Create New Order</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" enctype="multipart/form-data" id="orderForm">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label for="id_branch" class="form-label">Select Branch *</label>
+                            {{ form.branch }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="id_paper_type" class="form-label">Paper Type *</label>
+                            {{ form.paper_type }}
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="pdf_file_input" class="form-label">Upload PDF File *</label>
+                            <input type="file" name="pdf_file" class="form-control" accept=".pdf" id="pdf_file_input" required>
+                            <div id="pdfInfo" class="mt-2"></div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Total Pages Detected:</label>
+                                <input type="number" name="total_pages" class="form-control" id="id_total_pages" readonly value="0">
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <label class="form-label fw-bold">Select Print Type *</label>
+                            <div class="row mt-2">
+                                <div class="col-md-6">
+                                    <div class="card print-option" id="bwOption" style="cursor: pointer;">
+                                        <div class="card-body text-center">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="print_type" value="bw" id="print_bw">
+                                                <label class="form-check-label" for="print_bw">
+                                                    <i class="fas fa-file-alt fa-3x text-secondary"></i>
+                                                    <h5 class="mt-2">Black & White</h5>
+                                                    <p class="text-muted">₹1.50 per page</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card print-option" id="colorOption" style="cursor: pointer;">
+                                        <div class="card-body text-center">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="print_type" value="color" id="print_color">
+                                                <label class="form-check-label" for="print_color">
+                                                    <i class="fas fa-palette fa-3x text-primary"></i>
+                                                    <h5 class="mt-2">Color</h5>
+                                                    <p class="text-muted">₹10 per page</p>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info mt-4" id="priceSummary">
+                            <h5>Price Summary</h5>
+                            <p>Upload a PDF and select print type to see pricing</p>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mt-3" id="submitBtn" disabled>
+                            Continue to Checkout
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.print-option {
+    transition: all 0.3s ease;
+    border: 2px solid #dee2e6;
+}
+.print-option:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+.print-option.selected {
+    border-color: #0d6efd;
+    background-color: #f0f8ff;
+}
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+// Wait for page to load
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Page loaded - JavaScript is working!');
+
+    let totalPages = 0;
+
+    // Get elements
+    const pdfInput = document.getElementById('pdf_file_input');
+    const totalPagesInput = document.getElementById('id_total_pages');
+    const pdfInfo = document.getElementById('pdfInfo');
+    const priceSummary = document.getElementById('priceSummary');
+    const submitBtn = document.getElementById('submitBtn');
+    const bwRadio = document.getElementById('print_bw');
+    const colorRadio = document.getElementById('print_color');
+    const paperTypeSelect = document.getElementById('id_paper_type');
+    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+    // Function to update price
+    function updatePrice() {
+        let printType = null;
+        if (bwRadio.checked) printType = 'bw';
+        if (colorRadio.checked) printType = 'color';
+
+        const paperTypeId = paperTypeSelect.value;
+
+        console.log('Updating price:', {totalPages, printType, paperTypeId});
+
+        if (totalPages > 0 && printType && paperTypeId) {
+            fetch('/calculate-price/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    total_pages: totalPages,
+                    print_type: printType,
+                    paper_type_id: paperTypeId
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Price data:', data);
+                if (data.success) {
+                    const printTypeText = printType === 'bw' ? 'Black & White' : 'Color';
+                    const rateText = printType === 'bw' ? '₹1.50' : '₹10';
+
+                    priceSummary.innerHTML = `
+                        <h5>Price Summary</h5>
+                        <div class="row">
+                            <div class="col-6">Print Type:</div>
+                            <div class="col-6 text-end"><strong>${printTypeText}</strong></div>
+                            <div class="col-6">Total Pages:</div>
+                            <div class="col-6 text-end"><strong>${totalPages} pages</strong></div>
+                            <div class="col-6">Rate per page:</div>
+                            <div class="col-6 text-end">${rateText}</div>
+                            <div class="col-6">Print Cost:</div>
+                            <div class="col-6 text-end">₹${(printType === 'bw' ? data.b_w_cost : data.color_cost).toFixed(2)}</div>
+                            <div class="col-6">Paper Cost:</div>
+                            <div class="col-6 text-end">₹${data.paper_cost.toFixed(2)}</div>
+                            <hr>
+                            <div class="col-6"><strong>Total Amount:</strong></div>
+                            <div class="col-6 text-end"><strong>₹${data.total.toFixed(2)}</strong></div>
+                        </div>
+                    `;
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                console.error('Price error:', error);
+            });
+        } else {
+            if (totalPages === 0) {
+                priceSummary.innerHTML = `
+                    <h5>Price Summary</h5>
+                    <div class="alert alert-warning">Please upload a PDF file first</div>
+                `;
+            } else if (!printType) {
+                priceSummary.innerHTML = `
+                    <h5>Price Summary</h5>
+                    <div class="alert alert-warning">Please select Black & White or Color print</div>
+                `;
+            }
+            submitBtn.disabled = true;
+        }
+    }
+
+    // Handle PDF upload
+    pdfInput.addEventListener('change', function() {
+        const file = this.files[0];
+        console.log('File selected:', file ? file.name : 'No file');
+
+        if (!file) {
+            pdfInfo.innerHTML = '<div class="alert alert-warning">Please select a PDF file</div>';
+            return;
+        }
+
+        if (file.type !== 'application/pdf') {
+            pdfInfo.innerHTML = '<div class="alert alert-danger">Please upload a valid PDF file</div>';
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append('pdf_file', file);
+
+        pdfInfo.innerHTML = '<div class="spinner-border spinner-border-sm text-primary"></div> Analyzing PDF...';
+
+        fetch('/detect-pdf-pages/', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': csrfToken
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('PDF detection response:', data);
+            if (data.success) {
+                totalPages = data.pages;
+                totalPagesInput.value = totalPages;
+                pdfInfo.innerHTML = `
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i> PDF loaded successfully!
+                        <strong>Total pages: ${totalPages}</strong>
+                    </div>
+                `;
+                updatePrice();
+            } else {
+                pdfInfo.innerHTML = `
+                    <div class="alert alert-danger">
+                        Error: ${data.error || 'Could not read PDF'}
+                    </div>
+                `;
+            }
+        })
+        .catch(error => {
+            console.error('Upload error:', error);
+            pdfInfo.innerHTML = '<div class="alert alert-danger">Failed to read PDF. Please try again.</div>';
+        });
+    });
+
+    // Handle print type selection
+    function handlePrintTypeSelection(optionElement, radioElement) {
+        document.querySelectorAll('.print-option').forEach(opt => {
+            opt.classList.remove('selected');
+        });
+        optionElement.classList.add('selected');
+        radioElement.checked = true;
+        updatePrice();
+    }
+
+    document.getElementById('bwOption').addEventListener('click', function() {
+        handlePrintTypeSelection(this, bwRadio);
+    });
+
+    document.getElementById('colorOption').addEventListener('click', function() {
+        handlePrintTypeSelection(this, colorRadio);
+    });
+
+    bwRadio.addEventListener('change', function() {
+        if (this.checked) {
+            document.getElementById('bwOption').classList.add('selected');
+            document.getElementById('colorOption').classList.remove('selected');
+            updatePrice();
+        }
+    });
+
+    colorRadio.addEventListener('change', function() {
+        if (this.checked) {
+            document.getElementById('colorOption').classList.add('selected');
+            document.getElementById('bwOption').classList.remove('selected');
+            updatePrice();
+        }
+    });
+
+    paperTypeSelect.addEventListener('change', function() {
+        updatePrice();
+    });
+
+    console.log('JavaScript initialization complete');
+});
+</script>
+{% endblock %}

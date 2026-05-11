@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Order is Ready!</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 550px;
+            margin: 20px auto;
+            background: #ffffff;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .header {
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            color: #ffffff;
+            margin: 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+        .header p {
+            color: #cccccc;
+            margin: 10px 0 0;
+            font-size: 14px;
+        }
+        .content {
+            padding: 30px;
+        }
+        .greeting {
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        .order-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #4caf50;
+        }
+        .branch-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #2196f3;
+        }
+        .info-row {
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #555;
+            min-width: 120px;
+            display: inline-block;
+        }
+        .info-value {
+            color: #333;
+        }
+        .status-badge {
+            display: inline-block;
+            background: #4caf50;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2e7d32;
+        }
+        .button {
+            display: inline-block;
+            background: #1a1a1a;
+            color: white;
+            text-decoration: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-weight: 500;
+        }
+        .button:hover {
+            background: #333;
+        }
+        .important-box {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            font-size: 13px;
+            border-left: 3px solid #ff9800;
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            border-top: 1px solid #e0e0e0;
+        }
+        @media (max-width: 600px) {
+            .container {
+                margin: 10px;
+            }
+            .content {
+                padding: 20px;
+            }
+            .info-label {
+                display: block;
+                margin-bottom: 5px;
+            }
+            .info-value {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✅ Order Ready for Pickup!</h1>
+            <p>Your photocopies are ready and waiting for you</p>
+        </div>
+
+        <div class="content">
+            <div class="greeting">
+                Dear <strong>{{ order.customer_name }}</strong>,
+            </div>
+
+            <p>We're pleased to inform you that your order is now <span class="status-badge">READY FOR PICKUP</span></p>
+
+            <div class="order-card">
+                <h3 style="margin-top: 0; margin-bottom: 15px;">📋 Order Summary</h3>
+                <div class="info-row">
+                    <span class="info-label">Order ID:</span>
+                    <span class="info-value"><strong>{{ order.order_id }}</strong></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Order Date:</span>
+                    <span class="info-value">{{ order.created_at|date:"F j, Y" }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Print Details:</span>
+                    <span class="info-value">
+                        {% if order.b_w_pages > 0 %}⚫ Black & White: {{ order.b_w_pages }} pages<br>{% endif %}
+                        {% if order.color_pages > 0 %}🎨 Color: {{ order.color_pages }} pages{% endif %}
+                    </span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Paper Type:</span>
+                    <span class="info-value">{{ order.paper_type.get_name_display }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Total Amount:</span>
+                    <span class="info-value amount">₹{{ order.total_amount|floatformat:2 }}</span>
+                </div>
+            </div>
+
+            <div class="branch-card">
+                <h3 style="margin-top: 0; margin-bottom: 15px;">📍 Pickup Location</h3>
+                <div class="info-row">
+                    <span class="info-label">Branch:</span>
+                    <span class="info-value"><strong>{{ order.branch.name }}</strong></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Address:</span>
+                    <span class="info-value">{{ order.branch.address }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Phone:</span>
+                    <span class="info-value">{{ order.branch.contact_number }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Timings:</span>
+                    <span class="info-value">{{ order.branch.opening_time|time:"g:i A" }} - {{ order.branch.closing_time|time:"g:i A" }}</span>
+                </div>
+            </div>
+
+            <div class="important-box">
+                <strong>⚠️ Important Instructions:</strong><br>
+                • Please bring this email or your Order ID (<strong>{{ order.order_id }}</strong>)<br>
+                • Carry a valid ID proof for verification<br>
+                • Your order will be available for <strong>7 days</strong> from today<br>
+                • Please collect by <strong>{{ pickup_deadline }}</strong>
+            </div>
+
+            <div style="text-align: center;">
+                <a href="http://{{ request.get_host }}/my-orders/" class="button">
+                    View My Orders
+                </a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p><strong>PhotoCopy Pro</strong> - Professional Printing Services</p>
+            <p>Questions? Contact us: <a href="mailto:support@photocopypro.com">support@photocopypro.com</a> | 📞 +91 9876543210</p>
+            <p style="margin-top: 10px;">&copy; 2024 PhotoCopy Pro. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>

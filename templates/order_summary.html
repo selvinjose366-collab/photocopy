@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Summary - PhotoCopy Pro{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-7 mx-auto">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-file-invoice"></i> Order Summary & Customer Details</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5>Order Summary</h5>
+                        <div class="row">
+                            <div class="col-6">Print Type:</div>
+                            <div class="col-6 text-end"><strong>{{ print_type }}</strong></div>
+                            <div class="col-6">Total Pages:</div>
+                            <div class="col-6 text-end"><strong>{{ total_pages }} pages</strong></div>
+                            <div class="col-6">Print Cost:</div>
+                            <div class="col-6 text-end">₹{{ b_w_cost|add:color_cost|floatformat:2 }}</div>
+                            <div class="col-6">Paper Cost:</div>
+                            <div class="col-6 text-end">₹{{ paper_cost|floatformat:2 }}</div>
+                            <div class="col-6"><strong>Total Amount:</strong></div>
+                            <div class="col-6 text-end"><strong>₹{{ total|floatformat:2 }}</strong></div>
+                        </div>
+                    </div>
+                    
+                    <form method="POST">
+                        {% csrf_token %}
+                        <h5>Customer Information</h5>
+                        <div class="mb-3">
+                            <label for="id_customer_name" class="form-label">Full Name *</label>
+                            {{ form.customer_name }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_customer_email" class="form-label">Email Address *</label>
+                            {{ form.customer_email }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_customer_phone" class="form-label">Phone Number *</label>
+                            {{ form.customer_phone }}
+                        </div>
+                        <div class="mb-3">
+                            <label for="id_customer_address" class="form-label">Address *</label>
+                            {{ form.customer_address }}
+                        </div>
+                        <button type="submit" class="btn btn-success w-100">Proceed to Payment</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

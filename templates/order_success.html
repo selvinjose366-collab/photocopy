@@ -1,0 +1,54 @@
+# Create order_success.html
+cat > templates/order_success.html << 'EOF'
+{% extends 'base.html' %}
+
+{% block title %}Order Success - PhotoCopy Pro{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow text-center">
+                <div class="card-body py-5">
+                    <i class="fas fa-check-circle text-success fa-5x mb-4"></i>
+                    <h2 class="mb-3">Order Placed Successfully!</h2>
+                    <p class="lead">Thank you for your order. Your order has been confirmed.</p>
+                    
+                    <div class="alert alert-info mt-4">
+                        <h5>Order ID: <strong>{{ order.order_id }}</strong></h5>
+                        <p class="mb-0">Total Amount Paid: <strong>₹{{ order.total_amount|floatformat:2 }}</strong></p>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-store"></i> Pickup Branch</h6>
+                                    <p class="mb-0"><strong>{{ order.branch.name }}</strong><br>
+                                    {{ order.branch.address }}<br>
+                                    Phone: {{ order.branch.contact_number }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h6><i class="fas fa-clock"></i> Order Status</h6>
+                                    <p class="mb-0">We will notify you via email when your order is ready for pickup.<br>
+                                    Usually takes 1-2 business days.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <a href="{% url 'my_orders' %}" class="btn btn-primary">View My Orders</a>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary">Back to Home</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+EOF

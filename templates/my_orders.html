@@ -1,0 +1,111 @@
+# Create my_orders.html
+cat > templates/my_orders.html << 'EOF'
+{% extends 'base.html' %}
+
+{% block title %}My Orders - PhotoCopy Pro{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="fas fa-list"></i> My Orders</h4>
+                </div>
+                <div class="card-body">
+                    {% if orders %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Order ID</th>
+                                        <th>Date</th>
+                                        <th>Branch</th>
+                                        <th>B/W Pages</th>
+                                        <th>Color Pages</th>
+                                        <th>Total Amount</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in orders %}
+                                    <tr>
+                                        <td><strong>{{ order.order_id }}</strong></td>
+                                        <td>{{ order.created_at|date:"d M Y" }}</td>
+                                        <td>{{ order.branch.name }}</td>
+                                        <td>{{ order.b_w_pages }}</td>
+                                        <td>{{ order.color_pages }}</td>
+                                        <td>₹{{ order.total_amount|floatformat:2 }}</td>
+                                        <td>
+                                            {% if order.status == 'PENDING' %}
+                                                <span class="badge bg-warning">Pending</span>
+                                            {% elif order.status == 'PAID' %}
+                                                <span class="badge bg-info">Paid</span>
+                                            {% elif order.status == 'PROCESSING' %}
+                                                <span class="badge bg-primary">Processing</span>
+                                            {% elif order.status == 'READY' %}
+                                                <span class="badge bg-success">Ready for Pickup</span>
+                                            {% elif order.status == 'COMPLETED' %}
+                                                <span class="badge bg-secondary">Completed</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Cancelled</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-info" data-bs-toggle="modal" data-bs-target="#orderModal{{ order.id }}">
+                                                <i class="fas fa-eye"></i> View
+                                            </button>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Order Details Modal -->
+                                    <div class="modal fade" id="orderModal{{ order.id }}" tabindex="-1">
+                                        <div class="modal-dialog">
+                                            <div class="modal-content">
+                                                <div class="modal-header bg-primary text-white">
+                                                    <h5 class="modal-title">Order Details - {{ order.order_id }}</h5>
+                                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                                </div>
+                                                <div class="modal-body">
+                                                    <p><strong>Customer Name:</strong> {{ order.customer_name }}</p>
+                                                    <p><strong>Email:</strong> {{ order.customer_email }}</p>
+                                                    <p><strong>Phone:</strong> {{ order.customer_phone }}</p>
+                                                    <p><strong>Branch:</strong> {{ order.branch.name }}</p>
+                                                    <p><strong>Paper Type:</strong> {{ order.paper_type.get_name_display }}</p>
+                                                    <p><strong>Black & White Pages:</strong> {{ order.b_w_pages }} (₹1.50/page)</p>
+                                                    <p><strong>Color Pages:</strong> {{ order.color_pages }} (₹10/page)</p>
+                                                    <p><strong>Paper Cost:</strong> ₹{{ order.paper_cost|floatformat:2 }}</p>
+                                                    <hr>
+                                                    <h6><strong>Total Amount: ₹{{ order.total_amount|floatformat:2 }}</strong></h6>
+                                                    <p><strong>Order Date:</strong> {{ order.created_at|date:"d M Y H:i" }}</p>
+                                                    <p><strong>Status:</strong>
+                                                        {% if order.status == 'READY' %}
+                                                            <span class="text-success">✅ Ready for pickup at {{ order.branch.name }}</span>
+                                                        {% else %}
+                                                            {{ order.get_status_display }}
+                                                        {% endif %}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-5">
+                            <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                            <h5>No Orders Found</h5>
+                            <p>You haven't placed any orders yet.</p>
+                            <a href="{% url 'create_order' %}" class="btn btn-primary">Place Your First Order</a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+EOF
